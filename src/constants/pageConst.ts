@@ -7,8 +7,11 @@
  */
 export const PageUrlConst = {
   /**  */
-  index: "/pages/index/index",
+  launch: '/pages/launch/launch',
 
   /**  */
-  test: "/pages/test/test",
-};
+  index: '/pages/index/index',
+
+  /**  */
+  test: '/pages/test/test',
+}

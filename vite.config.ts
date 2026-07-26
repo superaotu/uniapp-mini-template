@@ -45,6 +45,8 @@ export default defineConfig(async (configEnv) => {
       UniPages({
         // 忽略页面内组件目录
         exclude: ['**/components/**/*.*'],
+        homePage: 'pages/launch/launch',
+        debug: true,
         subPackages: [
           'src/pages-sub',
         ],

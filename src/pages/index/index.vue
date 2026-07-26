@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { onLoad } from '@dcloudio/uni-app'
 import Tabbar from '@/layouts/tabbar.vue'
-import { getTestData } from '@/services/apis/test'
 
 definePage({
   name: 'index',
@@ -12,7 +11,6 @@ definePage({
 
 onLoad(() => {
   console.log('Index Load')
-  getTestData()
 })
 </script>
 
