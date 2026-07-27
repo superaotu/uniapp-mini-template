@@ -80,6 +80,12 @@ export default defineManifestConfig({
   'mp-toutiao': {
     usingComponents: true,
   },
+  'h5': {
+    usingComponents: true,
+    router: {
+      mode: 'history',
+    },
+  },
   'vueVersion': '3',
 })
 
