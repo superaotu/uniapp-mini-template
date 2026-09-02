@@ -1,0 +1,11 @@
+{
+    "js/ts.tsdk.path": "node_modules/typescript/lib",
+    // 开启保存时自动格式化
+    "editor.formatOnSave": true,
+
+    // 每次保存格式化整个文件
+    "editor.formatOnSaveMode": "file",
+
+    // 全局默认格式化器设为 Prettier
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+}
