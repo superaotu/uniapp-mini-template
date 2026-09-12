@@ -7,10 +7,10 @@ import UniManifest from '@uni-helper/vite-plugin-uni-manifest'
 import UniPages from '@uni-helper/vite-plugin-uni-pages'
 import { defineConfig, loadEnv } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import { handlePageName, writePageConst } from './builder/write-page-const.js'
+import { handlePageName } from './builder/handle-page-name.js'
 
 // https://vitejs.dev/config/
-export default defineConfig(async (configEnv) => {
+export default defineConfig(async configEnv => {
   const viteEnv = loadEnv(configEnv.mode, process.cwd())
   const { VITE_BASE_API, VITE_HTTP_URL } = viteEnv
   const UnoCss = await import('unocss/vite').then(i => i.default)
@@ -20,9 +20,9 @@ export default defineConfig(async (configEnv) => {
       alias: [
         {
           find: '@',
-          replacement: resolve(__dirname, 'src'),
-        },
-      ],
+          replacement: resolve(__dirname, 'src')
+        }
+      ]
     },
     server: {
       proxy: {
@@ -31,9 +31,9 @@ export default defineConfig(async (configEnv) => {
           target: VITE_HTTP_URL,
           secure: false,
           changeOrigin: true,
-          rewrite: path => path.replace(VITE_BASE_API, VITE_BASE_API), // 不可以省略rewrite
-        },
-      },
+          rewrite: path => path.replace(VITE_BASE_API, VITE_BASE_API) // 不可以省略rewrite
+        }
+      }
     },
     plugins: [
       vueDevTools(),
@@ -47,16 +47,11 @@ export default defineConfig(async (configEnv) => {
         exclude: ['**/components/**/*.*'],
         homePage: 'pages/launch/launch',
         debug: true,
-        subPackages: [
-          'src/pages-sub',
-        ],
-        onAfterMergePageMetaData: (ctx) => {
+        subPackages: ['src/pages-sub'],
+        onAfterMergePageMetaData: ctx => {
           handlePageName(ctx, 'pageMetaData')
           handlePageName(ctx, 'subPageMetaData')
-        },
-        onAfterWriteFile: async (ctx) => {
-          await writePageConst(ctx)
-        },
+        }
       }),
       /**
        * vite-plugin-uni-layouts
@@ -74,15 +69,15 @@ export default defineConfig(async (configEnv) => {
        */
       UniManifest(),
       uni(),
-      { // 自定义插件禁用vite:vue插件的devToolsEnabled，强制编译 vue 模板时 inline 为 true
+      {
+        // 自定义插件禁用vite:vue插件的devToolsEnabled，强制编译 vue 模板时 inline 为 true
         name: 'fix-vite-plugin-vue',
         configResolved(config) {
           const plugin = config.plugins.find(p => p.name === 'vite:vue')
-          if (plugin && plugin.api && plugin.api.options)
-            plugin.api.options.devToolsEnabled = false
-        },
+          if (plugin && plugin.api && plugin.api.options) plugin.api.options.devToolsEnabled = false
+        }
       },
-      UnoCss(),
+      UnoCss()
     ],
     /**
      * Vitest
@@ -90,7 +85,7 @@ export default defineConfig(async (configEnv) => {
      */
     test: {
       environment: 'jsdom',
-      setupFiles: [resolve(__dirname, './test/setupTests.ts')],
-    },
+      setupFiles: [resolve(__dirname, './test/setupTests.ts')]
+    }
   }
 })
