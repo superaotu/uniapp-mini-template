@@ -10,7 +10,11 @@ lerna-debug.log*
 node_modules
 .DS_Store
 dist
+unpackage
 *.local
+
+# HBuilderX 本地缓存
+.hbuilderx
 
 # Editor directories and files
 .idea

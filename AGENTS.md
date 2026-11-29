@@ -1,189 +1,144 @@
 # AGENTS.md
 
-本文件是给进入本仓库工作的 AI 代理看的专属操作手册。目标不是介绍技术栈本身，而是帮助代理在最短时间内按本项目的真实约定完成改动，并尽量避免误改、漏改和无效重构。
+本文件是给进入本仓库工作的 AI 代理看的操作手册。目标不是介绍技术栈，而是让代理在最短时间内按本项目真实约定完成改动，避免误改、漏改和无效重构。
+
+## 0. 背景
+
+- 这是一个 **uni-app x 蒸汽模式（Vapor）** 模板工程，不是传统 uni-app 工程
+- 源码入口在项目根目录，**没有 `src/`、`dist/`、`vite.config.ts`**
+- 编译由 **HBuilderX（5.34+）** 或 `@dcloudio/hbuilderx-cli` 完成，不走 npm 里的 `@dcloudio/*` 编译器
 
 ## 1. 你正在接手的项目
 
-- 项目类型：`uni-app` H5
-- 主要技术：`Vue 3`、`TypeScript`、`Pinia`、`Wot Design Uni`、`UnoCSS`、`Vite`
-- 包管理器：`pnpm`
-- 路由来源：`@uni-helper/vite-plugin-uni-pages` 自动生成
-- 路由使用：`@wot-ui/router`
-- 请求封装：`@uni-helper/uni-network`
-
-AI 在开始改代码前，默认先把自己当作“维护现有工程的人”，而不是“重新设计工程的人”。
+- 项目类型：uni-app x（`.uvue`），Web + Android/iOS/鸿蒙 + 微信/支付宝小程序
+- 主要技术：`uvue`、组合式 API、`TypeScript`、`Pinia`、`scss`、`uni.request`
+- 包管理器：`pnpm`（`corepack pnpm` 可用）
+- 路由：`pages.json` + `router/index.ts` 手写映射，**没有自动路由**
+- 请求封装：`services/request`（基于 `uni.request`）
+- UI：不引入 UI 库，基础组件在 `components/app-*`
 
 ## 2. 第一原则
 
-1. 先读再改，优先读与任务直接相关的页面、API、store、配置文件。
-2. 保持小步修改，尽量沿用现有目录、命名、调用方式和代码风格。
-3. 不主动做大重构，不顺手清理无关代码，不引入新的架构层。
-4. 能复用现有封装时，不直接绕过封装。
-5. 改动后至少做一轮和任务风险匹配的自检。
-6. 改动后，请务必在代码里添加注释。
-7. 自检是可以build，但不需要运行。
-8. use context7。
-9. 变量，参数，常量必须加注释，方法需要简要说明功能。
+1. 先读再改，优先读与任务直接相关的页面、接口、store、`pages.json`。
+2. 保持小步修改，沿用现有目录、命名、调用方式和代码风格。
+3. 不主动做大重构，不顺手清理无关代码，不引入新的架构层或 UI 库。
+4. 能复用现有封装时，不绕过封装直接写 `uni.request` / `uni.navigateTo`。
+5. 改动后至少做一轮和风险匹配的自检（`pnpm type-check`、`pnpm lint`，必要时编译）。
+6. 改动后务必在代码里加简短注释，说明“为什么”，不要长篇解释。
+7. 单位使用 `rpx`；文字样式写在 `<text>` 上；不要写伪元素和 `vh/inset`。
+8. 使用 `TypeScript`，枚举用 `enum` 或字面量联合；尽量用箭头函数。
+9. 页面入口文件 `pages/xxx/xxx.uvue`，与目录同名。
+10. 不要运行项目、不要调用 HBuilderX GUI，除非用户明确要求。
 
 ## 3. 进入仓库后的最小阅读清单
 
-如果用户没有指定文件，先看这些：
-
-- `README.md`：项目概览与常用命令
-- `package.json`：脚本、依赖、构建目标
-- `pages.config.ts`：页面注册、首页、tabBar
-- `vite.config.ts`：插件链、别名、页面常量生成逻辑
-- `src/router/index.ts`：路由生成与导航守卫
-- `src/services/request/index.ts`：请求拦截、loading、返回结构
-- `src/layouts/tabbar.vue` 与 `src/composables/useTabbar.ts`：自定义 tabbar 机制
+- `README.md`：平台范围、脚本、ucss 红线
+- `package.json`：可用的 npm 脚本与依赖
+- `pages.json`：页面注册、tabBar、easycom
+- `manifest.json`：`uni-app-x.vapor` 等应用配置
+- `main.ts` / `App.uvue`：应用入口与全局样式
+- `components/app-tabbar/app-tabbar.uvue`：自绘 tabBar 与原生 tabBar 隐藏逻辑
+- `router/index.ts`：页面名称 → 路径映射
+- `services/request/index.ts`：请求封装与 loading 处理
 
 ## 4. 目录与职责
 
-### 页面层
+- `pages/**`：页面，全部 `.uvue`，必须在 `pages.json` 注册
+- `components/app-*/`：全局组件，easycom 规则 `^app-(.*)` 自动引入
+- `composables/**`：组合式函数，如 `useTabbar`
+- `router/index.ts`：唯一的路由映射与跳转封装
+- `services/apis/*.ts`：按业务域拆分的接口
+- `services/request/**`：请求层与全局 loading
+- `stores/modules/*.ts`：Pinia store，需要持久化时声明 `persist`
+- `stores/plugins/persist.ts`：uni storage 持久化插件
+- `utils/**`：dayjs、env、validate
+- `tests/**`：纯函数单测（vitest），组件测试暂不做
 
-- 页面放在 `src/pages/**`
-- 分包页面放在 `src/pages-sub/**`
-- 页面路由由文件系统自动生成，不手写集中式路由表
-- 每个页面应使用 `definePage(...)`,页面名称name需要大写，如：UserInfo
-- 当前启动页是 `pages/launch/launch`，如果是分享某页面，分享地址也应该是启动页，通过传参，在启动页处理跳转
+## 5. 自动/手写文件边界
 
-### 布局与导航
+以下文件 **是源码，需要手改**（和老 uni-app 相反）：
 
-- 自定义 tabbar 使用 `src/layouts/tabbar.vue`
-- tab 项定义在 `src/composables/useTabbar.ts`
-- 页面切 tab 时优先使用 `router.pushTab({ name })`
-- 若新增或删除 tab 页面，需要同时检查：
-  - `pages.config.ts` 中的 `tabBar.list`
-  - `src/composables/useTabbar.ts`
-  - 对应页面是否包裹 `Tabbar`
+- `pages.json`：页面、tabBar、easycom
+- `manifest.json`：应用信息、蒸汽模式开关
 
-### 服务层
+以下文件不要手改：
 
-- API 按业务域放在 `src/services/apis/*.ts`
-- 请求统一走 `src/services/request/index.ts`
-- 除非有明确理由，不要直接使用 `uni.request`
-- 当前请求层约定：
-  - `GET` 请求通常传 `{ params }`
-  - `POST` 请求通常直接传对象
-  - 默认支持全局 loading
-  - 返回值通常已被拦截器处理为业务数据
+- `unpackage/**`：HBuilderX 编译产物
+- `node_modules/**`
 
-### 状态管理
+## 6. 新增页面（三处都要改）
 
-- Pinia store 放在 `src/stores/modules/*.ts`
-- 新增全局状态优先放 store，不要散落在页面里模拟全局单例
+1. 新建 `pages/xxx/xxx.uvue`，使用 `<script setup lang="ts">`。
+2. 在 `pages.json` 的 `pages` 追加 `{ "path": "pages/xxx/xxx", "style": { "navigationStyle": "custom" } }`；首页永远放在数组第一位。
+3. 在 `router/index.ts` 的 `pagesMap` 追加 `xxx: '/pages/xxx/xxx'`。
 
-### 工具与环境
+> 若是 tab 页，还要同步：`pages.json.tabBar.list`、`composables/useTabbar.ts`、页面里 `<app-tabbar current="xxx">` 的 `current`。
 
-- 环境变量读取走 `src/utils/env.ts`
-- 通用工具优先放 `src/utils/**`
+## 7. 新增接口
 
-## 5. 自动生成文件：默认不要手改
+1. 在 `services/apis/` 对应文件里用 `request<T>({ url, method, data })`。
+2. 不要直接写 `uni.request`，也不要拼 baseUrl（`getHttpUrl()` 在请求层统一处理）。
+3. 返回结构按后端 `errno/data/message` 约定调整。
 
-以下文件或内容带有明显生成属性，AI 默认不要手动编辑，除非用户明确要求：
+## 8. uni-app x 专属约束（改代码前必读）
 
-- `src/pages.json`
-- `src/manifest.json`
-- `src/constants/pageConst.ts`
-
-原因：
-
-- `pages.json`、`manifest.json` 由插件链生成
-- `src/constants/pageConst.ts` 由 `builder/write-page-const.js` 自动写入
-
-如果任务涉及页面路径常量、页面注册或 manifest 配置，优先修改源配置，而不是改生成结果。
-
-## 6. 本项目里的具体编码约定
-
-1. Vue 组件默认使用 `<script setup lang="ts">`
-2. 组件在模板中使用 `PascalCase`
-3. 新代码优先使用组合式 API
-4. 样式优先延续当前文件写法；不要强行把全项目改成另一种风格
-5. 文案默认使用中文，除非该区域已有明确英文风格
-6. 日志、调试代码是否保留，以任务目标为准；不要机械地全删或全加
-7. 类型能补则补，但不要为了“绝对完美类型”把简单改动做得很重
-
-## 7. 新增页面时怎么做
-
-1. 在 `src/pages` 或 `src/pages-sub` 下创建页面目录和 `.vue` 文件，页面模板看情况要或者不要
-2. 在页面中补 `definePage({ name, style })`
-3. 如属于 tab 页，接入 `Tabbar` 布局
-4. 如需要跳转，优先走现有 router 能力
-5. 如需要路径常量，依赖生成后的 `PageUrlConst`，不要手写另一套常量
-
-注意：`PageUrlConst` 是生成物。如果你新增页面后常量未出现，优先检查页面路径和构建生成流程，而不是直接改该文件。
-
-## 8. 新增接口时怎么做
-
-1. 优先放入最接近业务域的 `src/services/apis/*.ts`
-2. 保持现有函数式导出风格
-3. `GET` / `POST` 参数形态与同文件已有接口保持一致
-4. 如果响应结构特殊，再考虑在调用侧或请求层补适配
-5. 不要在页面里堆接口地址字符串
+| 约束 | 说明 |
+| --- | --- |
+| 只有 `.uvue` | 不能写 `.vue` 页面/组件，不能用 wot-ui、z-paging、uni-ui（vue 版） |
+| 组合式 API | 不支持选项式 API、mixin |
+| 无 `definePage()` | 页面配置写在 `pages.json` |
+| 无自动路由 | 用 `router/index.ts` 映射，不要引 vue-router |
+| ucss | 仅 flex；仅 class 选择器；无伪元素；样式不继承；单位 `px/rpx/%` |
+| 无 `scoped` | 非 Web 端不支持；靠样式隔离策略 2.0 |
+| 无 `filter: blur` | 渐变、`backdrop-filter` 谨慎使用，先按纯色方案设计 |
+| npm | 只用纯 JS 库（pinia、dayjs）；不要引依赖 DOM 的库 |
+| 环境变量 | 用 `process.env.NODE_ENV` + `utils/env.ts`，不要依赖 `.env` |
+| 路由跳转 | tab 页用 `uni.switchTab`，其余用 `uni.navigateTo` |
+| 条件编译 | 尽量用跨平台写法，非必要不用 `#ifdef` |
 
 ## 9. 修改页面时优先留意这些联动点
 
-- 是否影响 tabbar 高亮与切换
-- 是否影响首页 `launch` 的跳转路径
-- 是否依赖 `PageUrlConst`
-- 是否需要更新 store、接口或环境变量
-- 是否会触发多端差异，尤其是 `H5` / `微信小程序` / `App`，以H5为主，其它端加上TODO说明就行
+- `pages.json` 是否注册、首页顺序是否变化
+- tabBar 的 `pagePath` 与 `useTabbar` 是否一致
+- 新增/删除 tab 时，`app-tabbar` 的 `current` 是否正确
+- 路由映射是否更新
+- 是否有 ucss 不支持的写法（`vh`、`inset`、`::after`、`filter`、渐变）
+- 多端差异：Android / iOS / 鸿蒙 / Web / 微信 / 支付宝
 
 ## 10. 常用命令
 
 ```sh
-pnpm install
-pnpm dev:h5
+corepack pnpm install
+pnpm dev:web
 pnpm dev:mp-weixin
+pnpm dev:app-android
 pnpm type-check
 pnpm lint
 pnpm styleslint
 pnpm test
 ```
 
-如果只是改了 TS/Vue 逻辑，至少优先跑：
+## 11. 工作方式要求
 
-```sh
-pnpm type-check
-pnpm lint
-```
+应该做：
 
-如果只改样式，可补跑：
+- 改动前先搜索确认实现位置
+- 优先改离需求最近的文件
+- 结束时说明：改了哪些文件、为什么、验证情况、残留风险
 
-```sh
-pnpm styleslint
-```
+不应该做：
 
-## 11. AI 的工作方式要求
+- 不要把 `unpackage` 当源码改
+- 不要新增和现有请求层、路由层平行的封装
+- 不要为了“更优雅”大面积搬目录、改名
+- 不要擅自引入 UI 库或升级技术栈
+- 不要使用 `import()` 动态导入
 
-### 应该做
+## 12. 提交前自检
 
-- 改动前先用搜索确认相关实现位置
-- 优先修改离需求最近的文件
-- 在最终说明里告诉用户：
-  - 改了哪些文件
-  - 为什么这样改
-  - 是否完成验证
-  - 有没有残留风险
-
-### 不应该做
-
-- 不要把生成文件当源码改
-- 不要新增一套和现有请求层、路由层平行的封装
-- 不要为了“代码更优雅”擅自大面积搬运、改名、拆目录
-- 不要无依据替换依赖或升级技术栈
-
-## 12. 提交前自检清单
-
-在结束任务前，至少确认：
-
-- 相关文件是否仍符合现有目录职责
-- 页面跳转路径是否正确
-- tab 页面联动是否完整
-- 请求调用是否仍走统一封装
-- 没有误改自动生成文件
-- 已运行与风险匹配的检查命令，或明确说明未运行
-
-## 13. 一句话行为准则
-
-在这个仓库里，AI 最重要的不是“写出一套新的最好方案”，而是“沿着现有工程约定，稳定地把当下任务做对”。
+- 页面是否已在 `pages.json` 与 `router` 同步
+- 样式是否只用 ucss 支持的属性与单位
+- 文字样式是否写在 `<text>`
+- 请求是否走统一封装
+- 是否误改了 `unpackage/`
+- 是否跑了 `pnpm type-check` / `pnpm lint`，没跑要说明原因

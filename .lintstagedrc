@@ -1,3 +1,4 @@
 {
-  "*.{css,scss,vue}": "stylelint --cache --fix"
+  "*.{css,scss}": "stylelint --cache --fix",
+  "*.ts": "eslint --cache --fix"
 }

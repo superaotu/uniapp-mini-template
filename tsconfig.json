@@ -1,62 +1,35 @@
 {
   "compilerOptions": {
-    "target": "esnext",
-    "jsx": "preserve",
+    "target": "ESNext",
     "lib": [
-      "esnext",
-      "dom"
+      "ESNext",
+      "DOM"
     ],
-    "useDefineForClassFields": true,
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "paths": {
       "@/*": [
-        "./src/*"
+        "./*"
       ]
     },
     "resolveJsonModule": true,
     "types": [
-      "@wot-ui/ui/global",
-      "@uni-helper/vite-plugin-uni-pages",
-      "@dcloudio/types",
-      "@uni-helper/uni-app-types",
-      "pinia-plugin-persist-uni",
-      "miniprogram-api-typings",
-      "@mini-types/alipay",
-      "@douyin-microapp/typings",
-      "ks-miniprogram-types/global",
-      "@types/baidu-app",
-      // 配置z-paging/types类型定义文件
-      "z-paging/types"
+      "@dcloudio/types"
     ],
+    "allowJs": true,
     "strict": true,
-    "noImplicitThis": true,
-    "importHelpers": true,
-    "sourceMap": true,
-    "allowSyntheticDefaultImports": true,
+    "noEmit": true,
     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": false,
     "skipLibCheck": true
   },
-  "vueCompilerOptions": {
-    "plugins": ["@uni-helper/uni-app-types/volar-plugin"]
-  },
   "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "src/**/*.tsx",
-    "src/**/*.vue",
-
-    "./uni-pages.d.ts",
-    "./shims-uni.d.ts"
+    "**/*.ts",
+    "**/*.d.ts"
   ],
   "exclude": [
-    "dist",
     "node_modules",
-    "unpackage"
+    "unpackage",
+    "dist",
+    "docs"
   ]
 }

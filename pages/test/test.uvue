@@ -1,0 +1,28 @@
+<template>
+  <app-tabbar current="test">
+    <view class="page page-block">
+      <text class="text-title">
+        Test
+      </text>
+      <text class="page-block__desc text-desc">
+        第二个 tab 页，用于演示页面切换
+      </text>
+    </view>
+  </app-tabbar>
+</template>
+
+<script setup lang="ts">
+onLoad(() => {
+  console.log('Test Load')
+})
+</script>
+
+<style lang="scss">
+.page-block {
+  padding: 48rpx;
+}
+
+.page-block__desc {
+  margin-top: 16rpx;
+}
+</style>

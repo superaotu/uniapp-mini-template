@@ -1,12 +1,11 @@
 module.exports = {
   extends: [
     'stylelint-config-standard-scss',
-    'stylelint-config-standard-vue/scss',
     'stylelint-config-recess-order',
-    '@stylistic/stylelint-config',
+    '@stylistic/stylelint-config'
   ],
   plugins: [
-    'stylelint-scss',
+    'stylelint-scss'
   ],
   rules: {
     '@stylistic/max-line-length': null,
@@ -18,23 +17,11 @@ module.exports = {
     'unit-no-unknown': [
       true,
       {
-        ignoreUnits: ['rpx'],
-      },
-    ],
-    'selector-pseudo-element-no-unknown': [
-      true,
-      {
-        ignorePseudoElements: ['v-deep'],
-      },
-    ],
-    'selector-pseudo-class-no-unknown': [
-      true,
-      {
-        ignorePseudoClasses: ['deep'],
-      },
+        ignoreUnits: ['rpx']
+      }
     ],
     'scss/no-global-function-names': null,
-    'selector-class-pattern': null,
+    'selector-class-pattern': null
   },
   allowEmptyInput: true,
   ignoreFiles: [
@@ -47,6 +34,7 @@ module.exports = {
     '**/*.md',
     '**/*.yaml',
     'dist/**/*',
-    'LICENSE',
-  ],
+    'unpackage/**/*',
+    'LICENSE'
+  ]
 }

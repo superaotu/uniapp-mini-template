@@ -1,0 +1,92 @@
+<template>
+  <view class="tabbar-layout">
+    <scroll-view class="tabbar-layout__body" :scroll-y="true">
+      <slot />
+    </scroll-view>
+
+    <view class="tabbar-layout__bar">
+      <view
+        v-for="item in tabbarList"
+        :key="item.name"
+        class="tabbar-item"
+        @click="handleChange(item.name)"
+      >
+        <text :class="titleClass(item.name)">
+          {{ item.title }}
+        </text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { useTabbar } from '@/composables/useTabbar'
+
+const props = defineProps({
+  current: {
+    type: String,
+    default: '',
+  },
+})
+
+const { tabbarList, getTabbarPath } = useTabbar()
+
+// 自绘 tabBar，挂载后隐藏原生 tabBar
+onMounted(() => {
+  uni.hideTabBar()
+})
+
+function handleChange(name: string) {
+  if (name === props.current) {
+    return
+  }
+  const path = getTabbarPath(name)
+  if (!path) {
+    return
+  }
+  uni.switchTab({
+    url: path,
+  })
+}
+
+function titleClass(name: string) {
+  return name === props.current ? 'tabbar-item__title tabbar-item__title--active' : 'tabbar-item__title'
+}
+</script>
+
+<style lang="scss">
+.tabbar-layout {
+  flex: 1;
+  background-color: #F7F8FA;
+}
+
+.tabbar-layout__body {
+  flex: 1;
+}
+
+.tabbar-layout__bar {
+  flex-direction: row;
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: #FFFFFF;
+  border-top-width: 1rpx;
+  border-top-style: solid;
+  border-top-color: #EBEDF0;
+}
+
+.tabbar-item {
+  flex: 1;
+  height: 104rpx;
+  justify-content: center;
+  align-items: center;
+}
+
+.tabbar-item__title {
+  font-size: 28rpx;
+  color: #8A8F99;
+}
+
+.tabbar-item__title--active {
+  font-weight: 600;
+  color: #2F6BFF;
+}
+</style>

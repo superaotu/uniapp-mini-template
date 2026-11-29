@@ -1,0 +1,28 @@
+<template>
+  <app-tabbar current="index">
+    <view class="page page-block">
+      <text class="text-title">
+        Index
+      </text>
+      <text class="page-block__desc text-desc">
+        这里是 uni-app x 蒸汽模式模板首页
+      </text>
+    </view>
+  </app-tabbar>
+</template>
+
+<script setup lang="ts">
+onLoad(() => {
+  console.log('Index Load')
+})
+</script>
+
+<style lang="scss">
+.page-block {
+  padding: 48rpx;
+}
+
+.page-block__desc {
+  margin-top: 16rpx;
+}
+</style>

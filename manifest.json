@@ -1,0 +1,26 @@
+{
+  "name": "UniSave",
+  "appid": "",
+  "description": "uni-app x 蒸汽模式（Vapor）模板",
+  "versionName": "2.0.0",
+  "versionCode": "200",
+  "uni-app-x": {
+    "vapor": true,
+    "flex-direction": "column",
+    "styleIsolationVersion": "2",
+    "vapor-render-target": "bytecode",
+    "vapor-default-script-lang": "ts"
+  },
+  "app": {
+    "defaultAppTheme": "light"
+  },
+  "web": {
+    "title": "UniSave",
+    "router": {
+      "mode": "history"
+    }
+  },
+  "mp-weixin": {
+    "appid": "touristappid"
+  }
+}

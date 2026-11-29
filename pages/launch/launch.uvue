@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import { pagesMap } from '@/router'
+
+let timer: ReturnType<typeof setTimeout> | null = null
+let hasJumped = false
+
+// 进入首页（tab 页），避免重复跳转
+function enterHome() {
+  if (hasJumped) {
+    return
+  }
+  hasJumped = true
+  if (timer) {
+    clearTimeout(timer)
+    timer = null
+  }
+  uni.switchTab({
+    url: pagesMap.index,
+  })
+}
+
+onLoad(() => {
+  timer = setTimeout(() => {
+    enterHome()
+  }, 1500)
+})
+
+onUnload(() => {
+  if (timer) {
+    clearTimeout(timer)
+    timer = null
+  }
+})
+</script>
+
+<template>
+  <view class="launch-page">
+    <view class="launch-page__glow launch-page__glow--top" />
+    <view class="launch-page__glow launch-page__glow--bottom" />
+
+    <view class="launch-page__content">
+      <view class="launch-page__badge">
+        <view class="launch-page__badge-core" />
+      </view>
+
+      <view class="launch-page__text">
+        <text class="launch-page__title">UniSave</text>
+        <text class="launch-page__subtitle">更轻一点的 uni-app x 蒸汽模式模板</text>
+      </view>
+    </view>
+
+    <view class="launch-page__footer">
+      <view class="launch-page__skip" @click="enterHome">
+        <text class="launch-page__skip-text">跳过</text>
+      </view>
+      <text class="launch-page__tip">正在进入首页...</text>
+    </view>
+  </view>
+</template>
+
+<style lang="scss">
+/* 蒸汽模式不支持渐变/模糊/伪元素，光斑用纯色半透明圆模拟 */
+.launch-page {
+  flex: 1;
+  position: relative;
+  justify-content: space-between;
+  padding: 120rpx 48rpx 88rpx;
+  overflow: hidden;
+  background-color: #10152D;
+}
+
+.launch-page__content {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+}
+
+.launch-page__badge {
+  width: 180rpx;
+  height: 180rpx;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.22);
+  border-radius: 44rpx;
+}
+
+.launch-page__badge-core {
+  width: 72rpx;
+  height: 72rpx;
+  background-color: #57D4C1;
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 36rpx rgba(87, 212, 193, 0.35);
+}
+
+.launch-page__text {
+  align-items: center;
+  margin-top: 48rpx;
+}
+
+.launch-page__title {
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 72rpx;
+  color: #FFFFFF;
+}
+
+.launch-page__subtitle {
+  max-width: 520rpx;
+  margin-top: 18rpx;
+  font-size: 28rpx;
+  line-height: 48rpx;
+  text-align: center;
+  color: rgba(232, 238, 255, 0.72);
+}
+
+.launch-page__footer {
+  align-items: center;
+}
+
+.launch-page__skip {
+  min-width: 176rpx;
+  height: 72rpx;
+  padding: 0 28rpx;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.12);
+  border-width: 1rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 999rpx;
+}
+
+.launch-page__skip-text {
+  font-size: 26rpx;
+  color: #FFFFFF;
+}
+
+.launch-page__tip {
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: rgba(232, 238, 255, 0.54);
+}
+
+.launch-page__glow {
+  position: absolute;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 999rpx;
+  background-color: rgba(110, 147, 255, 0.18);
+}
+
+.launch-page__glow--top {
+  top: 72rpx;
+  left: -48rpx;
+}
+
+.launch-page__glow--bottom {
+  right: -88rpx;
+  bottom: 180rpx;
+  width: 320rpx;
+  height: 320rpx;
+  background-color: rgba(81, 215, 194, 0.16);
+}
+</style>
