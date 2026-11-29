@@ -2,7 +2,7 @@
 
 基于 **uni-app x + 蒸汽模式（Vapor）** 的轻量模板：`.uvue` 原生渲染、组合式 API、Pinia 持久化、请求封装、自绘 tabBar、无 UI 库依赖。
 
-> 与旧版 uni-app 模板最大的不同：不再有 `src/`、`vite.config.ts`、自动路由与 UnoCSS，页面配置直接写在 `pages.json`。
+> 与旧版 uni-app 模板最大的不同：页面从 `src/` 挪到根目录并改成 `.uvue`，wot-ui 组件库被移除；`vite.config.mts` + uni-helper 插件（uni-pages / uni-manifest / uni-layouts）与 UnoCSS 仍然保留。
 
 ## 平台支持
 
@@ -17,7 +17,7 @@
 ## 快速开始
 
 ```bash
-# 安装依赖（只装工具链与 pinia/dayjs，编译器在 HBuilderX 内）
+# 安装依赖（编译器在 HBuilderX 内，这里装工具链 / 插件链 / 运行时库）
 corepack pnpm install
 
 # 运行（会调起本机 HBuilderX 编译）
@@ -45,19 +45,24 @@ pnpm test
 ├─ stores/                # Pinia + uni storage 持久化插件
 ├─ utils/                 # dayjs / env / validate
 ├─ tests/                 # 纯函数单测（vitest）
+├─ layouts/               # 布局目录（@uni-helper/vite-plugin-uni-layouts，可选）
 ├─ App.uvue               # 全局样式与应用生命周期
-├─ main.ts                # 应用入口，挂载 pinia
-├─ pages.json             # 页面 / tabBar / easycom（手写）
-├─ manifest.json          # 应用配置，含 uni-app-x.vapor
+├─ main.ts                # 应用入口，挂载 pinia + uno.css
+├─ pages.config.ts        # pages.json 的 TS 源（easycom / tabBar / globalStyle / 页面 style）
+├─ manifest.config.ts     # manifest.json 的 TS 源，含 uni-app-x.vapor
+├─ vite.config.mts        # uni() + uni-pages/uni-manifest/uni-layouts + UnoCSS + 代理
+├─ uno.config.ts          # UnoCSS 配置（presetWeapp + presetIcons）
+├─ pages.json             # 由 pages.config.ts 生成，不要手改
+├─ manifest.json          # 由 manifest.config.ts 生成，不要手改
 └─ uni.scss               # 全局 scss 变量
 ```
 
 ## 使用约定
 
-- 新增页面：在 `pages/` 下建 `xxx/xxx.uvue`，在 `pages.json` 的 `pages` 中注册，再到 `router/index.ts` 的 `pagesMap` 补一条。三处缺一不可。
-- 页面样式写在 `pages.json` 的 `style` 里（`navigationStyle: custom`、`disableScroll` 等）。
+- 新增页面：在 `pages/` 下建 `xxx/xxx.uvue`，在 `pages.config.ts` 里补 `path` 与 `style`（tab 页还要进 `tabBar.list`），再到 `router/index.ts` 的 `pagesMap` 补一条；`pages.json` 由 uni-pages 自动生成，不要手改。
+- 页面样式写在 `pages.config.ts` 的 `pages[].style` 里（`navigationStyle: custom`、`disableScroll` 等）。
 - 组件用 `PascalCase` 或 easycom 标签（`<app-tabbar>`）引入。
-- 环境区分：`utils/env.ts` 里维护各环境接口地址，通过 `process.env.NODE_ENV` 判断；`.env` 对 App 端不可靠，不再使用。
+- 环境区分：`.env*` 提供 `VITE_*` 变量，`utils/env.ts` 通过 `import.meta.env` 读取；web 调试的 `/api` 代理在 `vite.config.mts` 里配置。
 - 持久化：store 第三个参数写 `persist: { key: 'xxx' }`，由 `stores/plugins/persist.ts` 落到 uni storage。
 
 ## ucss 红线（写样式前先看）
@@ -87,3 +92,9 @@ pnpm test
 - ucss 支持清单：https://doc.dcloud.net.cn/uni-app-x/css/
 - pages.json：https://doc.dcloud.net.cn/uni-app-x/collocation/pagesjson
 - manifest.json：https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html
+
+## 已知限制
+
+- **UnoCSS 在 uvue 模板里还不生效**：uni-app x 的 uvue 不走 Vite 的 transform 钩子（实测探针只看到虚拟模块），模板里的 `class="flex"` 之类提取不到，目前只有 `uno.css` 引入的 preflight 会生效。需要 uni-app x 专用适配器才能补齐，暂未接入。
+- `pages.json` / `manifest.json` 是生成物：改配置请改 `pages.config.ts` / `manifest.config.ts`。
+- App 端（Android / iOS / 鸿蒙）蒸汽模式的真机效果尚未验证，CLI 运行 App 需要先把本目录导入 HBuilderX。

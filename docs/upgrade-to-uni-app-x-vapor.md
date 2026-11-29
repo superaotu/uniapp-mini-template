@@ -339,9 +339,9 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 已完成：
 
 - 工程结构重建为 uni-app x 根目录形态：`App.uvue`、`main.ts`、`pages.json`、`manifest.json`（`uni-app-x.vapor: true`）、`pages/*.uvue`。
-- 删除旧链路：`src/`、`vite.config.ts`、`pages.config.ts`、`manifest.config.ts`、`uno.config.ts`、`.env*`、wot-ui / z-paging / uni-helper 插件 / UnoCSS 等依赖。
+- 删除旧链路：`src/`、wot-ui、z-paging、`builder/` 等确实不兼容 uni-app x 的部分（后续已把 vite 插件链、UnoCSS、uni-network 恢复回来，见下方修正记录）。
 - 替换实现：`app-tabbar` 自绘 tabBar、`router/index.ts` 手写映射、`services/request` 基于 `uni.request` 轻封装、`stores/plugins/persist.ts` 自写 uni storage 持久化、ucss 重写启动页视觉。
-- 运行时依赖只剩 `pinia` + `dayjs`；工具链保留 eslint / prettier / stylelint / vitest，编译交给 `@dcloudio/hbuilderx-cli`。
+- 运行时依赖：`pinia` + `dayjs` + `@uni-helper/uni-network`；工具链保留 eslint / prettier / stylelint / vitest，编译交给 `@dcloudio/hbuilderx-cli`。
 
 验证结果：
 
@@ -360,3 +360,25 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 
 - App（Android / iOS / 鸿蒙）蒸汽模式真机运行未跑通：CLI 运行 App 要求项目已在 HBuilderX 中导入，否则可能定位到别的已导入项目；需在 HBuilderX 打开本目录后点“运行到 Android”，再按真机表现做一轮 ucss 视觉校正。
 - `import.meta.env.VITE_*` 未在 App 端实测；当前已统一改为 `process.env.NODE_ENV` + `utils/env.ts`。
+
+### 修正记录（把误删的依赖链恢复）
+
+上一版把 `unocss`、`@uni-helper/vite-plugin-uni-*`、`@uni-helper/uni-network` 当成"不支持 uni-app x"一并删除，这是判断错误，已恢复：
+
+- **vite 插件在 uni-app x 里可用**：实测在根目录放 `vite.config.mjs` 探针，`mp-weixin` 编译日志打出 `PROBE_VITE_CONFIG_LOADED`，说明 HBuilderX 的 uni-app x 编译会加载项目 vite.config。但自定义 config 会**替换**编译器默认配置，所以必须自己挂 `uni()`（`@dcloudio/vite-plugin-uni@3.0.0-alpha-5020720260921001`），否则会退化成普通 Vite 构建（产物只有一个 `index.html`）。
+- **插件是 ESM only**：config 必须用 `.mts`/`.mjs`，用 `.ts` 会被按 CJS 打包，报 `Failed to resolve ... This package is ESM only`。
+- **HBuilderX 启动时 cwd 是插件目录**：`root`、`UniLayouts.cwd`、UnoCSS 的配置路径都要显式指向项目根，否则布局/UnoCSS 配置都会找错地方。
+- **uni-pages 支持 uvue**：`dir: 'pages'`、`outDir: '.'` 后能扫描 `.uvue` 并生成根目录 `pages.json`（`pages.config.ts` 里写的页面 style 会按 path 合并）。
+- **uni-manifest 支持 uni-app x**：`@uni-helper/uni-manifest-types` 已有 `uni-app-x`、`app-android`、`app-ios`、`web` 节点类型，`manifest.config.ts` 里写 `vapor: true` 可正常生成。
+- **uni-network 可用**：纯 TS 请求库，`services/request` 已改回 `un.create()` + 拦截器形态。
+
+仍未解决：**UnoCSS 的原子类提取在 uvue 里拿不到**。探针显示 uvue 文件本身不经过 Vite 的 `transform` 钩子（只处理 `pages/xxx.uvue?vue&type=script` 这类虚拟模块），所以模板里的 `class="flex"` 不会生成对应 CSS，只剩 preflight。社区方案 `unocss-uniapp-x@1.1.7` 的发布物缺 `dist/index.mjs`（package.json 标了 `type: module` 但文件不存在），暂时不可用。
+
+复验结果（恢复后）：
+
+| 项目 | 结果 |
+| --- | --- |
+| `cli launch mp-weixin --compile true` | 成功，3 页 + app-tabbar |
+| `cli launch mp-alipay --compile true` | 成功 |
+| `cli launch web --compile true` | 成功（dev server 正常起） |
+| `tsc --noEmit` / `eslint .` / `stylelint` / `vitest run` | 全部通过 |

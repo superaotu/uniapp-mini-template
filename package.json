@@ -20,6 +20,7 @@
     "postinstall": "npx simple-git-hooks"
   },
   "dependencies": {
+    "@uni-helper/uni-network": "^1.1.0",
     "dayjs": "^1.11.23",
     "pinia": "^2.1.7"
   },
@@ -27,8 +28,14 @@
     "@antfu/eslint-config": "^3.3.2",
     "@dcloudio/hbuilderx-cli": "^1.2.0",
     "@dcloudio/types": "^3.4.32",
+    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5020720260921001",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@iconify-json/carbon": "^1.2.30",
     "@stylistic/stylelint-config": "^2.0.0",
+    "@uni-helper/vite-plugin-uni-layouts": "^0.3.1",
+    "@uni-helper/vite-plugin-uni-manifest": "^0.7.0",
+    "@uni-helper/vite-plugin-uni-pages": "^0.6.3",
+    "@unocss/transformer-directives": "^66.13.0",
     "eslint": "^9.10.0",
     "lint-staged": "^15.2.10",
     "prettier": "^3.8.3",
@@ -39,6 +46,10 @@
     "stylelint-config-standard-scss": "^13.1.0",
     "stylelint-scss": "^6.7.0",
     "typescript": "^6.0.3",
+    "unocss": "^66.13.0",
+    "unocss-preset-weapp": "^66.0.2",
+    "unocss-uniapp-x": "1.1.7",
+    "vite": "^5.2.8",
     "vitest": "^2.0.5",
     "vue": "^3.5.46"
   },

@@ -27,3 +27,6 @@ unpackage
 # cache
 .eslintcache
 .stylelintcache
+
+# HBuilderX 语言服务配置
+platformConfig.json

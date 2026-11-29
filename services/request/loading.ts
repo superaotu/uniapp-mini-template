@@ -1,4 +1,4 @@
-// 全局 loading：多个请求并发时只展示一次，超过 300ms 才显示
+// 全局 loading 提示框：多个请求并发只展示一次
 export class Loading {
   times = 0
   timer: ReturnType<typeof setTimeout> | null = null

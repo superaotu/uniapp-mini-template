@@ -5,7 +5,7 @@
 ## 0. 背景
 
 - 这是一个 **uni-app x 蒸汽模式（Vapor）** 模板工程，不是传统 uni-app 工程
-- 源码入口在项目根目录，**没有 `src/`、`dist/`、`vite.config.ts`**
+- 源码入口在项目根目录，**没有 `src/`、`dist/`**；但保留 `vite.config.mts` + uni-helper 插件链与 UnoCSS
 - 编译由 **HBuilderX（5.34+）** 或 `@dcloudio/hbuilderx-cli` 完成，不走 npm 里的 `@dcloudio/*` 编译器
 
 ## 1. 你正在接手的项目
@@ -13,13 +13,13 @@
 - 项目类型：uni-app x（`.uvue`），Web + Android/iOS/鸿蒙 + 微信/支付宝小程序
 - 主要技术：`uvue`、组合式 API、`TypeScript`、`Pinia`、`scss`、`uni.request`
 - 包管理器：`pnpm`（`corepack pnpm` 可用）
-- 路由：`pages.json` + `router/index.ts` 手写映射，**没有自动路由**
+- 路由：`pages.config.ts` 经 uni-pages 生成 `pages.json`，页面跳转仍走 `router/index.ts` 的 `pagesMap`（没有 vue-router）
 - 请求封装：`services/request`（基于 `uni.request`）
 - UI：不引入 UI 库，基础组件在 `components/app-*`
 
 ## 2. 第一原则
 
-1. 先读再改，优先读与任务直接相关的页面、接口、store、`pages.json`。
+1. 先读再改，优先读与任务直接相关的页面、接口、store、`pages.config.ts`。
 2. 保持小步修改，沿用现有目录、命名、调用方式和代码风格。
 3. 不主动做大重构，不顺手清理无关代码，不引入新的架构层或 UI 库。
 4. 能复用现有封装时，不绕过封装直接写 `uni.request` / `uni.navigateTo`。
@@ -34,7 +34,7 @@
 
 - `README.md`：平台范围、脚本、ucss 红线
 - `package.json`：可用的 npm 脚本与依赖
-- `pages.json`：页面注册、tabBar、easycom
+- `pages.config.ts`：页面注册、tabBar、easycom、页面 style（`pages.json` 由它生成）
 - `manifest.json`：`uni-app-x.vapor` 等应用配置
 - `main.ts` / `App.uvue`：应用入口与全局样式
 - `components/app-tabbar/app-tabbar.uvue`：自绘 tabBar 与原生 tabBar 隐藏逻辑
@@ -43,7 +43,7 @@
 
 ## 4. 目录与职责
 
-- `pages/**`：页面，全部 `.uvue`，必须在 `pages.json` 注册
+- `pages/**`：页面，全部 `.uvue`，必须在 `pages.config.ts` 注册
 - `components/app-*/`：全局组件，easycom 规则 `^app-(.*)` 自动引入
 - `composables/**`：组合式函数，如 `useTabbar`
 - `router/index.ts`：唯一的路由映射与跳转封装
@@ -58,7 +58,7 @@
 
 以下文件 **是源码，需要手改**（和老 uni-app 相反）：
 
-- `pages.json`：页面、tabBar、easycom
+- `pages.config.ts` / `manifest.config.ts`：pages.json / manifest.json 的 TS 源，生成物不要手改
 - `manifest.json`：应用信息、蒸汽模式开关
 
 以下文件不要手改：
@@ -69,10 +69,10 @@
 ## 6. 新增页面（三处都要改）
 
 1. 新建 `pages/xxx/xxx.uvue`，使用 `<script setup lang="ts">`。
-2. 在 `pages.json` 的 `pages` 追加 `{ "path": "pages/xxx/xxx", "style": { "navigationStyle": "custom" } }`；首页永远放在数组第一位。
+2. 在 `pages.config.ts` 的 `pages` 追加 `{ path: 'pages/xxx/xxx', style: { navigationStyle: 'custom' } }`；首页永远放在数组第一位。
 3. 在 `router/index.ts` 的 `pagesMap` 追加 `xxx: '/pages/xxx/xxx'`。
 
-> 若是 tab 页，还要同步：`pages.json.tabBar.list`、`composables/useTabbar.ts`、页面里 `<app-tabbar current="xxx">` 的 `current`。
+> 若是 tab 页，还要同步：`pages.config.ts` 的 `tabBar.list`、`composables/useTabbar.ts`、页面里 `<app-tabbar current="xxx">` 的 `current`。
 
 ## 7. 新增接口
 
@@ -86,19 +86,19 @@
 | --- | --- |
 | 只有 `.uvue` | 不能写 `.vue` 页面/组件，不能用 wot-ui、z-paging、uni-ui（vue 版） |
 | 组合式 API | 不支持选项式 API、mixin |
-| 无 `definePage()` | 页面配置写在 `pages.json` |
+| 无 `definePage()` | 页面配置写在 `pages.config.ts` |
 | 无自动路由 | 用 `router/index.ts` 映射，不要引 vue-router |
 | ucss | 仅 flex；仅 class 选择器；无伪元素；样式不继承；单位 `px/rpx/%` |
 | 无 `scoped` | 非 Web 端不支持；靠样式隔离策略 2.0 |
 | 无 `filter: blur` | 渐变、`backdrop-filter` 谨慎使用，先按纯色方案设计 |
 | npm | 只用纯 JS 库（pinia、dayjs）；不要引依赖 DOM 的库 |
-| 环境变量 | 用 `process.env.NODE_ENV` + `utils/env.ts`，不要依赖 `.env` |
+| 环境变量 | `.env*` 的 `VITE_*` 由 `utils/env.ts` 通过 `import.meta.env` 读取 |
 | 路由跳转 | tab 页用 `uni.switchTab`，其余用 `uni.navigateTo` |
 | 条件编译 | 尽量用跨平台写法，非必要不用 `#ifdef` |
 
 ## 9. 修改页面时优先留意这些联动点
 
-- `pages.json` 是否注册、首页顺序是否变化
+- `pages.config.ts` 是否注册、首页顺序是否变化
 - tabBar 的 `pagePath` 与 `useTabbar` 是否一致
 - 新增/删除 tab 时，`app-tabbar` 的 `current` 是否正确
 - 路由映射是否更新
@@ -136,9 +136,16 @@ pnpm test
 
 ## 12. 提交前自检
 
-- 页面是否已在 `pages.json` 与 `router` 同步
+- 页面是否已在 `pages.config.ts` 与 `router` 同步
 - 样式是否只用 ucss 支持的属性与单位
 - 文字样式是否写在 `<text>`
 - 请求是否走统一封装
 - 是否误改了 `unpackage/`
 - 是否跑了 `pnpm type-check` / `pnpm lint`，没跑要说明原因
+
+## 13. 依赖链现状（重要）
+
+- `vite.config.mts` 里必须保留 `uni()`（`@dcloudio/vite-plugin-uni`），否则 HBuilderX 只做普通 Vite 构建，产物只有一个 `index.html`。
+- 插件链：`@uni-helper/vite-plugin-uni-pages` / `uni-manifest` / `uni-layouts` 均保留；config 必须是 `.mts`（ESM only）。
+- HBuilderX 启动时 cwd 是它自己的插件目录，`root` / `UniLayouts.cwd` 必须显式指向项目根。
+- UnoCSS 已保留并接入，但 **uvue 模板里的原子类当前提取不到**（uvue 不经过 Vite transform 钩子）；不要以为写了 `class="flex"` 就一定生效。

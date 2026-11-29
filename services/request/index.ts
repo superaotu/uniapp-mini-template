@@ -1,94 +1,64 @@
+import un, { type UnConfig } from '@uni-helper/uni-network'
 import { getHttpUrl } from '@/utils/env'
 import { Loading } from './loading'
 
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
-
-export interface RequestOptions {
-  // 相对路径，例如 /test
-  url: string
-  method?: HttpMethod
-  data?: Record<string, any>
-  header?: Record<string, string>
-  // 是否展示全局 loading，默认 true
-  loading?: boolean
-}
-
-// 业务响应结构，按后端约定调整
-interface ApiResponse<T> {
-  errno?: number
-  data: T
-  message?: string
-}
-
+/**
+ * @see 文档：https://uni-network.netlify.app/
+ */
+export const instance = un.create({
+  // TODO h5 需要添加代理，根据业务需求自行判断环境后处理
+  baseUrl: getHttpUrl(),
+  data: {},
+  // 默认展示全局 loading
+  loading: true
+})
 const loading = new Loading()
-const TIMEOUT = 15000
+
+// 请求拦截器
+instance.interceptors.request.use((config) => {
+  loading.show(config.loading)
+  return config
+})
+
+instance.interceptors.response.use((response: any) => {
+  const { errno } = response
+  if (errno) {
+    uni.showToast({
+      title: '服务器出错，请稍后再试。'
+    })
+    loading.hide(true)
+    return Promise.reject(response)
+  }
+  loading.hide(response.config.loading)
+  return response.data
+  // TODO 返回数据根据业务需求修改
+}, (error) => {
+  loading.hide(error.config.loading)
+  return Promise.reject(error)
+})
+
+type RequestData = Record<string, any>
 
 /**
- * 基于 uni.request 的轻封装：统一 baseUrl、超时、全局 loading、errno 处理
+ * 预设的请求数据类型和响应数据类型
+ * 泛型内数据类型：<响应数据类型, 请求数据类型>，可不传，默认为 <Record<string, any>, Record<string, any>>
  */
-export function request<T>(options: RequestOptions): Promise<T> {
-  const {
-    url,
-    method = 'GET',
-    data = {},
-    header = {},
-    loading: withLoading = true
-  } = options
-
-  loading.show(withLoading)
-
-  return new Promise<T>((resolve, reject) => {
-    uni.request({
-      url: `${getHttpUrl()}${url}`,
-      method,
-      data,
-      timeout: TIMEOUT,
-      header: {
-        'Content-Type': 'application/json',
-        ...header
-      },
-      success: (res) => {
-        const body = res.data as ApiResponse<T>
-        if (body != null && body.errno) {
-          uni.showToast({
-            title: '服务器出错，请稍后再试。',
-            icon: 'none'
-          })
-          reject(body)
-          return
-        }
-        resolve(body == null ? (null as T) : body.data)
-      },
-      fail: (error) => {
-        reject(error)
-      },
-      complete: () => {
-        loading.hide(withLoading)
-      }
-    })
-  })
+export async function request<T, D = RequestData>(
+  url: string,
+  data?: D,
+  config?: UnConfig<T, D>
+) {
+  return instance.request<T, D, T>({ url, data, ...config })
 }
 
-// 上传文件
-export function upload<T>(url: string, filePath: string, name = 'file', formData?: Record<string, any>) {
-  loading.show(true)
-
-  return new Promise<T>((resolve, reject) => {
-    uni.uploadFile({
-      url: `${getHttpUrl()}${url}`,
-      filePath,
-      name,
-      formData,
-      success: (res) => {
-        const body = JSON.parse(res.data) as ApiResponse<T>
-        resolve(body.data)
-      },
-      fail: (error) => {
-        reject(error)
-      },
-      complete: () => {
-        loading.hide(true)
-      }
-    })
+export function upload<T, D = RequestData>(
+  url: string,
+  data?: D,
+  config?: UnConfig<T, D>
+) {
+  return instance.upload({
+    url,
+    data,
+    ...config
   })
 }

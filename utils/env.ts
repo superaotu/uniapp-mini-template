@@ -1,31 +1,39 @@
-// uni-app x 编译期注入的环境变量
-declare const process: {
-  env: {
-    NODE_ENV?: string
-  }
-}
-
+/**
+ * @description: Development mode
+ */
 export const devMode = 'development'
+
+/**
+ * @description: Production mode
+ */
 export const prodMode = 'production'
 
-// 各环境接口地址：uni-app x 不建议依赖 .env 注入，直接在这里维护
-const httpUrlMap: Record<string, string> = {
-  development: 'https://api.github.com',
-  production: 'https://api.github.com'
-}
-
+/**
+ * @description: Get environment variables
+ * @returns:
+ * @example:
+ */
 export function getEnv(): string {
-  return process.env.NODE_ENV || prodMode
+  return import.meta.env.MODE
 }
-
 export function getHttpUrl(): string {
-  return httpUrlMap[getEnv()] || httpUrlMap[prodMode]
+  return import.meta.env.VITE_HTTP_URL
 }
 
+/**
+ * @description: Is it a development mode
+ * @returns:
+ * @example:
+ */
 export function isDevMode(): boolean {
-  return getEnv() === devMode
+  return getEnv() === 'development'
 }
 
+/**
+ * @description: Is it a production mode
+ * @returns:
+ * @example:
+ */
 export function isProdMode(): boolean {
-  return getEnv() === prodMode
+  return getEnv() === 'production'
 }
