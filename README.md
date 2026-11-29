@@ -2,7 +2,7 @@
 
 基于 **uni-app x + 蒸汽模式（Vapor）** 的轻量模板：`.uvue` 原生渲染、组合式 API、Pinia 持久化、请求封装、自绘 tabBar、无 UI 库依赖。
 
-> 与旧版 uni-app 模板最大的不同：页面从 `src/` 挪到根目录并改成 `.uvue`，wot-ui 组件库被移除；`vite.config.mts` + uni-helper 插件（uni-pages / uni-manifest / uni-layouts）与 UnoCSS 仍然保留。
+> 与旧版 uni-app 模板最大的不同：页面从 `src/` 挪到根目录并改成 `.uvue`，wot-ui 组件库被移除；`vite.config.mts` + uni-helper 插件（uni-pages / uni-manifest / uni-layouts）保留；UnoCSS 已按需求移除，样式用 scss。
 
 ## 平台支持
 
@@ -47,11 +47,10 @@ pnpm test
 ├─ tests/                 # 纯函数单测（vitest）
 ├─ layouts/               # 布局目录（@uni-helper/vite-plugin-uni-layouts，可选）
 ├─ App.uvue               # 全局样式与应用生命周期
-├─ main.ts                # 应用入口，挂载 pinia + uno.css
+├─ main.ts                # 应用入口，挂载 pinia
 ├─ pages.config.ts        # pages.json 的 TS 源（easycom / tabBar / globalStyle / 页面 style）
 ├─ manifest.config.ts     # manifest.json 的 TS 源，含 uni-app-x.vapor
-├─ vite.config.mts        # uni() + uni-pages/uni-manifest/uni-layouts + UnoCSS + 代理
-├─ uno.config.ts          # UnoCSS 配置（presetWeapp + presetIcons）
+├─ vite.config.mts        # uni() + uni-pages/uni-manifest/uni-layouts + 代理
 ├─ pages.json             # 由 pages.config.ts 生成，不要手改
 ├─ manifest.json          # 由 manifest.config.ts 生成，不要手改
 └─ uni.scss               # 全局 scss 变量
@@ -83,7 +82,7 @@ pnpm test
 | `wd-tabbar` 自绘 tabBar | `app-tabbar` 组件 + 隐藏原生 tabBar |
 | `@uni-helper/uni-network` | `services/request` 基于 `uni.request` 轻封装 |
 | `pinia-plugin-persist-uni` | 自写 `uni storage` 持久化插件 |
-| UnoCSS 原子类 | scss 变量 + 少量 class |
+| 样式 | scss + `uni.scss` 变量，无原子类 |
 | `vite.config.ts` / `pages.config.ts` | 删除，配置直接写在 `pages.json` / `manifest.json` |
 
 ## 文档
@@ -95,6 +94,5 @@ pnpm test
 
 ## 已知限制
 
-- **UnoCSS 在 uvue 模板里还不生效**：uni-app x 的 uvue 不走 Vite 的 transform 钩子（实测探针只看到虚拟模块），模板里的 `class="flex"` 之类提取不到，目前只有 `uno.css` 引入的 preflight 会生效。需要 uni-app x 专用适配器才能补齐，暂未接入。
 - `pages.json` / `manifest.json` 是生成物：改配置请改 `pages.config.ts` / `manifest.config.ts`。
 - App 端（Android / iOS / 鸿蒙）蒸汽模式的真机效果尚未验证，CLI 运行 App 需要先把本目录导入 HBuilderX。

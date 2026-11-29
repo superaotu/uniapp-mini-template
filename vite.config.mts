@@ -3,7 +3,6 @@ import uniModule from '@dcloudio/vite-plugin-uni'
 import UniLayouts from '@uni-helper/vite-plugin-uni-layouts'
 import UniManifest from '@uni-helper/vite-plugin-uni-manifest'
 import UniPages from '@uni-helper/vite-plugin-uni-pages'
-import UnoCSS from 'unocss/vite'
 import { defineConfig, loadEnv } from 'vite'
 
 // uni() 插件在 ESM 下有双层 default，这里做一次兼容
@@ -58,9 +57,7 @@ export default defineConfig((configEnv) => {
       // 用 TypeScript 写 manifest.json
       UniManifest(),
       // uni-app x 官方编译插件，必须存在，否则只做普通 vite 构建
-      uni(),
-      // UnoCSS
-      UnoCSS()
+      uni()
     ]
   }
 })

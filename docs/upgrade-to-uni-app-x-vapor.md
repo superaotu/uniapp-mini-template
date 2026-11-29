@@ -382,3 +382,15 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 | `cli launch mp-alipay --compile true` | 成功 |
 | `cli launch web --compile true` | 成功（dev server 正常起） |
 | `tsc --noEmit` / `eslint .` / `stylelint` / `vitest run` | 全部通过 |
+
+### 最终决定：UnoCSS 移除
+
+用户在确认 UnoCSS 在 uvue 里的实际状态后决定不再需要，已执行：
+
+- 移除依赖：`unocss`、`unocss-preset-weapp`、`@unocss/transformer-directives`、`@iconify-json/carbon`、`unocss-uniapp-x`
+- 删除 `uno.config.ts`，`vite.config.mts` 去掉 `UnoCSS()`，`main.ts` 去掉 `import 'uno.css'`
+- 样式统一用 scss + `uni.scss` 变量
+
+保留：`@uni-helper/vite-plugin-uni-pages` / `uni-manifest` / `uni-layouts`、`@uni-helper/uni-network`、`@dcloudio/vite-plugin-uni`。
+
+复验：`mp-weixin` 编译成功，`tsc` / `eslint` / `stylelint` / `vitest` 通过。

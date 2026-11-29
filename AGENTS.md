@@ -5,7 +5,7 @@
 ## 0. 背景
 
 - 这是一个 **uni-app x 蒸汽模式（Vapor）** 模板工程，不是传统 uni-app 工程
-- 源码入口在项目根目录，**没有 `src/`、`dist/`**；但保留 `vite.config.mts` + uni-helper 插件链与 UnoCSS
+- 源码入口在项目根目录，**没有 `src/`、`dist/`**；但保留 `vite.config.mts` + uni-helper 插件链
 - 编译由 **HBuilderX（5.34+）** 或 `@dcloudio/hbuilderx-cli` 完成，不走 npm 里的 `@dcloudio/*` 编译器
 
 ## 1. 你正在接手的项目
@@ -148,4 +148,5 @@ pnpm test
 - `vite.config.mts` 里必须保留 `uni()`（`@dcloudio/vite-plugin-uni`），否则 HBuilderX 只做普通 Vite 构建，产物只有一个 `index.html`。
 - 插件链：`@uni-helper/vite-plugin-uni-pages` / `uni-manifest` / `uni-layouts` 均保留；config 必须是 `.mts`（ESM only）。
 - HBuilderX 启动时 cwd 是它自己的插件目录，`root` / `UniLayouts.cwd` 必须显式指向项目根。
-- UnoCSS 已保留并接入，但 **uvue 模板里的原子类当前提取不到**（uvue 不经过 Vite transform 钩子）；不要以为写了 `class="flex"` 就一定生效。
+- 项目**没有 UnoCSS**：uvue 模板里的原子类不生效（uvue 不经过 Vite transform 钩子），样式统一写 scss。
+- `@uni-helper/vite-plugin-uni-layouts` 只认 `.vue` 布局，对 `.uvue` 页面无效，别指望它。
