@@ -1,5 +1,5 @@
 <template>
-  <z-paging-x ref="paging" v-model="dataList" :auto-show-back-to-top="true" @query="queryList">
+  <z-paging-x ref="paging" v-model="dataList" :show-back-to-top="true" @query="queryList">
     <view v-for="(item, index) in dataList" :key="index" class="paging-item">
       <text class="paging-item__text">
         {{ item }}

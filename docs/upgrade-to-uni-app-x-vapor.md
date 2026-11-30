@@ -397,7 +397,8 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 
 ### z-paging → z-paging-x
 
-- 换用 `z-paging-x@0.4.0`（uni-app x 版分页组件），落在 `uni_modules/z-paging-x`。
+- 换用 `z-paging-x@1.0.1`（uni-app x 版分页组件，支持蒸汽模式），落在 `uni_modules/z-paging-x`。
+- npm 上的 `z-paging-x` 最新只到 0.4.0，1.x 只能从插件市场或 GitHub 仓库（`SmileZXLee/uni-z-paging-x` → `z-paging-x/uni_modules/z-paging-x`）拿。
 - 踩坑：npm 安装 + easycom 自定义规则解析不到组件，编译后 `pages/paging/paging.json` 的 `usingComponents` 为空，页面里只剩未解析的 `<z-paging-x>` 标签。必须用 `uni_modules` 方式，easycom 才会识别。
 - 新增示例页 `pages/paging/paging.uvue`（`@query` + `complete`），首页加了入口按钮；`pages.config.ts` 与 `router/index.ts` 已同步。
 - `uni_modules/**` 加入 eslint / stylelint 忽略，避免 lint 第三方源码。

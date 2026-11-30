@@ -62,7 +62,7 @@ pnpm test
 - 新增页面：在 `pages/` 下建 `xxx/xxx.uvue`，在 `pages.config.ts` 里补 `path` 与 `style`（tab 页还要进 `tabBar.list`），再到 `router/index.ts` 的 `pagesMap` 补一条；`pages.json` 由 uni-pages 自动生成，不要手改。
 - 页面样式写在 `pages.config.ts` 的 `pages[].style` 里（`navigationStyle: custom`、`disableScroll` 等）。
 - 组件用 `PascalCase` 或 easycom 标签（`<app-tabbar>`）引入。
-- 分页用 `z-paging-x`（`uni_modules/z-paging-x`），示例页 `pages/paging/paging.uvue`，首页有入口按钮；`@query` 里拿到数据后调用 `paging.value?.complete(list)`。
+- 分页用 `z-paging-x@1.0.1`（`uni_modules/z-paging-x`），示例页 `pages/paging/paging.uvue`，首页有入口按钮；`@query` 里拿到数据后调用 `paging.value?.complete(list)`。
 - `uni_modules/**` 是第三方插件源码，不参与 eslint / stylelint。
 - 环境区分：`.env*` 提供 `VITE_*` 变量，`utils/env.ts` 通过 `import.meta.env` 读取；web 调试的 `/api` 代理在 `vite.config.mts` 里配置。
 - 持久化：store 第三个参数写 `persist: { key: 'xxx' }`，由 `stores/plugins/persist.ts` 落到 uni storage。
