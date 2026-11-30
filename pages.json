@@ -39,7 +39,16 @@
         "disableScroll": true,
         "backgroundColor": "#F7F8FA"
       }
+    },
+    // #ifdef H5 || MP-WEIXIN
+    {
+      "path": "pages/paging/paging",
+      "type": "page",
+      "style": {
+        "navigationBarTitleText": "z-paging-x"
+      }
     }
+    // #endif
   ],
   "subPackages": [],
   "tabBar": {

@@ -7,14 +7,24 @@
       <text class="page-block__desc text-desc">
         这里是 uni-app x 蒸汽模式模板首页
       </text>
+      <view class="page-block__link" @click="goPaging">
+        <text class="page-block__link-text">z-paging-x 示例</text>
+      </view>
     </view>
   </app-tabbar>
 </template>
 
 <script setup lang="ts">
+import { navigateTo } from '@/router'
+
 onLoad(() => {
   console.log('Index Load')
 })
+
+// 跳转分页示例页
+const goPaging = () => {
+  navigateTo('paging')
+}
 </script>
 
 <style lang="scss">
@@ -24,5 +34,18 @@ onLoad(() => {
 
 .page-block__desc {
   margin-top: 16rpx;
+}
+
+.page-block__link {
+  margin-top: 32rpx;
+  padding: 24rpx 32rpx;
+  border-radius: 16rpx;
+  background-color: #2F6BFF;
+  align-items: center;
+}
+
+.page-block__link-text {
+  font-size: 28rpx;
+  color: #FFFFFF;
 }
 </style>

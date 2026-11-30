@@ -1,4 +1,3 @@
-/* eslint-disable */
 // biome-ignore-all lint: disable
 /* oxlint-disable */
 /* rslint-disable */

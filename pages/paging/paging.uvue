@@ -1,0 +1,35 @@
+<template>
+  <z-paging-x ref="paging" v-model="dataList" :auto-show-back-to-top="true" @query="queryList">
+    <view v-for="(item, index) in dataList" :key="index" class="paging-item">
+      <text class="paging-item__text">
+        {{ item }}
+      </text>
+    </view>
+  </z-paging-x>
+</template>
+
+<script setup lang="ts">
+const paging = ref<any>(null)
+const dataList = ref<string[]>([])
+
+// 分页查询：由组件传入 pageNo / pageSize，数据处理完调用 complete 收尾
+const queryList = (pageNo: number, pageSize: number) => {
+  const list: string[] = []
+  for (let i = 0; i < pageSize; i++) {
+    list.push(`第 ${(pageNo - 1) * pageSize + i + 1} 条数据`)
+  }
+  paging.value?.complete(list)
+}
+</script>
+
+<style lang="scss">
+.paging-item {
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.paging-item__text {
+  font-size: 28rpx;
+  color: #333;
+}
+</style>

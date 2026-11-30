@@ -2,7 +2,8 @@
 export const pagesMap = {
   launch: '/pages/launch/launch',
   index: '/pages/index/index',
-  test: '/pages/test/test'
+  test: '/pages/test/test',
+  paging: '/pages/paging/paging'
 } as const
 
 export type PageName = keyof typeof pagesMap

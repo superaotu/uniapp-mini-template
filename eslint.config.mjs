@@ -8,6 +8,8 @@ export default antfu({
     'dist/**',
     'unpackage/**',
     'node_modules/**',
+    // uni_modules 是插件市场下载的第三方组件，不参与本仓库 lint
+    'uni_modules/**',
     'docs/**',
     'pages.json',
     'manifest.json',

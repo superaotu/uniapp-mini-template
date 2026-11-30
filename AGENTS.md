@@ -143,7 +143,14 @@ pnpm test
 - 是否误改了 `unpackage/`
 - 是否跑了 `pnpm type-check` / `pnpm lint`，没跑要说明原因
 
-## 13. 依赖链现状（重要）
+## 13. 分页组件 z-paging-x
+
+- 分页用 `z-paging-x`（uni-app x 版），文件放在 `uni_modules/z-paging-x`，不要装 npm 包：npm 版本用 easycom 解析不到，编译后 `usingComponents` 是空的。
+- 直接从插件市场导入或用 `cp -RL node_modules/z-paging-x uni_modules/` 的方式落盘到 `uni_modules`，easycom 会自动识别。
+- 用法：`<z-paging-x ref="paging" v-model="dataList" @query="queryList">`，`@query` 里拿到数据后调用 `paging.value?.complete(list)`。
+- `uni_modules/**` 已在 eslint / stylelint 里忽略，别去改第三方源码。
+
+## 14. 依赖链现状（重要）
 
 - `vite.config.mts` 里必须保留 `uni()`（`@dcloudio/vite-plugin-uni`），否则 HBuilderX 只做普通 Vite 构建，产物只有一个 `index.html`。
 - 插件链：`@uni-helper/vite-plugin-uni-pages` / `uni-manifest` / `uni-layouts` 均保留；config 必须是 `.mts`（ESM only）。

@@ -25,6 +25,12 @@ export default defineUniPages({
       }
     },
     {
+      path: 'pages/paging/paging',
+      style: {
+        navigationBarTitleText: 'z-paging-x'
+      }
+    },
+    {
       path: 'pages/test/test',
       style: {
         navigationStyle: 'custom',
