@@ -406,7 +406,9 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 ### UI 组件库：Wot UI X（插件市场 id=31015）
 
 - 目标库是 Wot UI X，插件市场页 `id=31015` 当前只放了 `0.0.1` 占位版（2KB，无组件），真正可用的包在 npm `@wot-ui/x@2.5.0`（npmjs 官方源有，npmmirror 没有）。
-- 采用 `uni_modules` 方式：把包完整复制到 `uni_modules/wot-ui-x`（8.8MB，102 个 `wd-*` 组件），easycom 自动识别。
-- npm 方式实测不可用：装 `@wot-ui/x@2.5.0` + `pages.config.ts` 里加 `'^wd-(.*)': '@wot-ui/x/components/wd-$1/wd-$1.vue'`，编译后 `pages/index/index.json` 的 `usingComponents` 只有 `app-tabbar`，`wd-button` 没被解析；换 `uni_modules` 后立刻出现在 `usingComponents`。
-- 已验证：`mp-weixin` 编译成功，`wd-button` 进 `usingComponents`、`wd-icon` 字体 `uni_modules/wot-ui-x/static/wd-icons.ttf` 被复制进产物；`web` dev server 正常启动。
-- 首页已放 `wd-button` 示例；公共模块统一从 `@/uni_modules/wot-ui-x` 引。
+- 最终采用 pnpm 依赖方式：`pnpm add @wot-ui/x`，`easycom.custom` 加 `'^wd-(.*)': '@wot-ui/x/components/wd-$1/wd-$1.vue'`。
+- 关键前提：`.npmrc` 必须加 `node-linker=hoisted`。pnpm 默认把 `node_modules/@wot-ui/x` 做成指向 `.pnpm` 的软链，HBuilderX 扫不到组件——编译后 `pages/index/index.json` 的 `usingComponents` 只有 `app-tabbar`；改成 hoisted（真实目录）后立刻出现 `wd-button` / `wd-icon`。`shamefully-hoist` 单独不够。
+- 依赖源：`@wot-ui/x` 只在 npmjs 官方源，npmmirror 没有，`.npmrc` 里配 `@wot-ui:registry=https://registry.npmjs.org`，避免整棵树走官方源（会卡住）。
+- 已验证：`mp-weixin` 编译成功，`wd-button` / `wd-icon` 进 `usingComponents`，产物在 `unpackage/dist/dev/mp-weixin/node-modules/@wot-ui/x/components/...`，`wd-button.wxss` 正常编译（30KB）。
+- 已知限制：`wd-icon` 字体是 alicdn 远程 ttf（`font_5024693_...`），离线或小程序域名受限时图标不显示；插件市场 0.0.1 升级要等作者发正式版或改 npm 版本号。
+- 首页已放 `wd-button` + `wd-icon` 示例。

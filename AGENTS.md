@@ -153,11 +153,13 @@ pnpm test
 
 ## 14. UI 组件库 Wot UI X
 
-- 组件库是 Wot UI X（插件市场 `id=31015`，面向 uni-app x Vapor），实际版本 `2.5.0`，落在 `uni_modules/wot-ui-x`，102 个 `wd-*` 组件。
-- 只用 `uni_modules` 方式，不要 npm 安装：npm 装完加 easycom 自定义规则 `^wd-(.*)` 后编译，`usingComponents` 里没有 `wd-button`，组件解析不到（和 z-paging-x 是同一个坑）。
-- 插件市场页面显示 0.0.1 占位，npm 上才有 2.5.0；要新版本直接整目录替换 `uni_modules/wot-ui-x`。
-- 用法：`<wd-button text="保存" type="primary" @click="fn" />`，主题用 `<wd-config-provider :theme-vars="{...}">` 包一层；图标字体走包内 `static/wd-icons.ttf`，所以必须保持 `uni_modules` 目录结构完整。
-- 公共能力从 `@/uni_modules/wot-ui-x` 引（如 `Locale`），不要从 `@wot-ui/x` 引。
+- 组件库是 Wot UI X（插件市场 `id=31015`，面向 uni-app x Vapor），版本 `2.5.0`，102 个 `wd-*` 组件。
+- 装法：`pnpm add @wot-ui/x`，`pages.config.ts` 的 `easycom.custom` 加 `'^wd-(.*)': '@wot-ui/x/components/wd-$1/wd-$1.vue'`。
+- 前提：`.npmrc` 里必须有 `node-linker=hoisted`。pnpm 默认软链布局下 HBuilderX 解析不到组件，编译后 `usingComponents` 里没有 `wd-*`；`shamefully-hoist` 也不够。
+- `@wot-ui/x` 只在 npmjs 官方源有（npmmirror 没有），`.npmrc` 里已配 `@wot-ui:registry=https://registry.npmjs.org`。
+- 用法：`<wd-button text="保存" type="primary" @click="fn" />`；主题用 `<wd-config-provider :theme-vars="{...}">` 包一层。
+- 公共能力从 `@wot-ui/x` 引（如 `Locale`），不要再复制一份到 `uni_modules`，两种装法同时存在会重复命中 easycom。
+- `wd-icon` 的图标字体走 alicdn 远程 ttf，离线或小程序域名白名单受限时图标可能不显示。
 
 ## 15. 依赖链现状（重要）
 

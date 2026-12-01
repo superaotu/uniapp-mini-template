@@ -11,6 +11,7 @@
         <text class="page-block__link-text">z-paging-x 示例</text>
       </view>
       <wd-button class="page-block__wd" text="Wot UI X" type="primary" @click="onWotClick" />
+      <wd-icon class="page-block__wd-icon" name="plus" :size="24" />
     </view>
   </app-tabbar>
 </template>
@@ -57,5 +58,9 @@ const onWotClick = () => {
 
 .page-block__wd {
   margin-top: 32rpx;
+}
+
+.page-block__wd-icon {
+  margin-top: 24rpx;
 }
 </style>

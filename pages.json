@@ -2,7 +2,8 @@
   "easycom": {
     "autoscan": true,
     "custom": {
-      "^app-(.*)": "@/components/app-$1/app-$1.uvue"
+      "^app-(.*)": "@/components/app-$1/app-$1.uvue",
+      "^wd-(.*)": "@wot-ui/x/components/wd-$1/wd-$1.vue"
     }
   },
   "homePage": "pages/launch/launch",

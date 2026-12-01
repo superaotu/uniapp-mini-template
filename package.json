@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@uni-helper/uni-network": "^1.1.0",
+    "@wot-ui/x": "2.5.0",
     "dayjs": "^1.11.23",
     "pinia": "^2.1.7"
   },
