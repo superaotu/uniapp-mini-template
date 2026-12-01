@@ -10,6 +10,7 @@
       <view class="page-block__link" @click="goPaging">
         <text class="page-block__link-text">z-paging-x 示例</text>
       </view>
+      <wd-button class="page-block__wd" text="Wot UI X" type="primary" @click="onWotClick" />
     </view>
   </app-tabbar>
 </template>
@@ -24,6 +25,11 @@ onLoad(() => {
 // 跳转分页示例页
 const goPaging = () => {
   navigateTo('paging')
+}
+
+// Wot UI X 组件示例
+const onWotClick = () => {
+  uni.showToast({ title: 'wot-ui-x', icon: 'none' })
 }
 </script>
 
@@ -47,5 +53,9 @@ const goPaging = () => {
 .page-block__link-text {
   font-size: 28rpx;
   color: #FFFFFF;
+}
+
+.page-block__wd {
+  margin-top: 32rpx;
 }
 </style>

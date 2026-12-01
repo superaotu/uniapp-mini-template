@@ -402,3 +402,11 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 - 踩坑：npm 安装 + easycom 自定义规则解析不到组件，编译后 `pages/paging/paging.json` 的 `usingComponents` 为空，页面里只剩未解析的 `<z-paging-x>` 标签。必须用 `uni_modules` 方式，easycom 才会识别。
 - 新增示例页 `pages/paging/paging.uvue`（`@query` + `complete`），首页加了入口按钮；`pages.config.ts` 与 `router/index.ts` 已同步。
 - `uni_modules/**` 加入 eslint / stylelint 忽略，避免 lint 第三方源码。
+
+### UI 组件库：Wot UI X（插件市场 id=31015）
+
+- 目标库是 Wot UI X，插件市场页 `id=31015` 当前只放了 `0.0.1` 占位版（2KB，无组件），真正可用的包在 npm `@wot-ui/x@2.5.0`（npmjs 官方源有，npmmirror 没有）。
+- 采用 `uni_modules` 方式：把包完整复制到 `uni_modules/wot-ui-x`（8.8MB，102 个 `wd-*` 组件），easycom 自动识别。
+- npm 方式实测不可用：装 `@wot-ui/x@2.5.0` + `pages.config.ts` 里加 `'^wd-(.*)': '@wot-ui/x/components/wd-$1/wd-$1.vue'`，编译后 `pages/index/index.json` 的 `usingComponents` 只有 `app-tabbar`，`wd-button` 没被解析；换 `uni_modules` 后立刻出现在 `usingComponents`。
+- 已验证：`mp-weixin` 编译成功，`wd-button` 进 `usingComponents`、`wd-icon` 字体 `uni_modules/wot-ui-x/static/wd-icons.ttf` 被复制进产物；`web` dev server 正常启动。
+- 首页已放 `wd-button` 示例；公共模块统一从 `@/uni_modules/wot-ui-x` 引。

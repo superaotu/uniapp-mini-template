@@ -151,7 +151,15 @@ pnpm test
 - 用法：`<z-paging-x ref="paging" v-model="dataList" @query="queryList">`，`@query` 里拿到数据后调用 `paging.value?.complete(list)`。
 - `uni_modules/**` 已在 eslint / stylelint 里忽略，别去改第三方源码。
 
-## 14. 依赖链现状（重要）
+## 14. UI 组件库 Wot UI X
+
+- 组件库是 Wot UI X（插件市场 `id=31015`，面向 uni-app x Vapor），实际版本 `2.5.0`，落在 `uni_modules/wot-ui-x`，102 个 `wd-*` 组件。
+- 只用 `uni_modules` 方式，不要 npm 安装：npm 装完加 easycom 自定义规则 `^wd-(.*)` 后编译，`usingComponents` 里没有 `wd-button`，组件解析不到（和 z-paging-x 是同一个坑）。
+- 插件市场页面显示 0.0.1 占位，npm 上才有 2.5.0；要新版本直接整目录替换 `uni_modules/wot-ui-x`。
+- 用法：`<wd-button text="保存" type="primary" @click="fn" />`，主题用 `<wd-config-provider :theme-vars="{...}">` 包一层；图标字体走包内 `static/wd-icons.ttf`，所以必须保持 `uni_modules` 目录结构完整。
+- 公共能力从 `@/uni_modules/wot-ui-x` 引（如 `Locale`），不要从 `@wot-ui/x` 引。
+
+## 15. 依赖链现状（重要）
 
 - `vite.config.mts` 里必须保留 `uni()`（`@dcloudio/vite-plugin-uni`），否则 HBuilderX 只做普通 Vite 构建，产物只有一个 `index.html`。
 - 插件链：`@uni-helper/vite-plugin-uni-pages` / `uni-manifest` / `uni-layouts` 均保留；config 必须是 `.mts`（ESM only）。

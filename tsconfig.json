@@ -30,6 +30,7 @@
     "node_modules",
     "unpackage",
     "dist",
-    "docs"
+    "docs",
+    "uni_modules"
   ]
 }
