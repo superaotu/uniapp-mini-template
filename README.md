@@ -73,6 +73,7 @@ pnpm test
 - `uni_modules/**` 是第三方插件源码，不参与 eslint / stylelint。
 - 环境区分：`.env*` 提供 `VITE_*` 变量，`utils/env.ts` 通过 `import.meta.env` 读取；web 调试的 `/api` 代理在 `vite.config.mts` 里配置。
 - 持久化：store 第三个参数写 `persist: { key: 'xxx' }`，由 `stores/plugins/persist.ts` 落到 uni storage。
+- 请求默认带全局 loading：并发请求合并成一次，300ms 内返回的快请求不弹；单接口关闭传 `request(url, data, { loading: false })`。
 - 布局：`layouts/<name>/index.uvue` 就是一个布局，插件会在编译前把页面模板包进它，并在 `script setup` 顶部注入 import。启用方式是在 `vite.config.mts` 的 `pages` 里声明，例如 `{ 'pages/test/test': 'default' }`；`defaultLayout` 改成布局名即可全局套用，`false` 表示关闭某页。**官方 `@uni-helper/vite-plugin-uni-layouts` 不支持 `.uvue`**，所以这里用的是自研的 `vite/uni-layouts-uvue.ts`。
 
 ## ucss 红线（写样式前先看）

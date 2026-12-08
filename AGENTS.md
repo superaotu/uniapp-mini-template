@@ -86,6 +86,8 @@
 2. 不要直接写 `uni.request`，也不要拼 baseUrl（`getHttpUrl()` 在请求层统一处理：H5 开发态走 `/api` 代理，其余端直连 `VITE_HTTP_URL`）。
 3. 超时统一走 `VITE_REQUEST_TIMEOUT`，不要在单个接口里另设。
 4. 响应拦截器已按 `errno/data/message` 约定处理：`errno` 非 0 统一 toast 并 reject，业务侧只关心成功数据。
+5. 全局 loading 默认开启，单接口关闭传 `{ loading: false }`（轮询、埋点这类）。`Loading` 内部是 `pending`（在途数）+ `visible`（是否真的显示），`show` / `hide` 必须成对：只有首个请求启动 300ms 计时，后续只累加计数。不要改回"每次 show 都重置计时器"，那会让错峰发起的请求一直看不到遮罩，且可能在已显示时重复调 `showLoading` 造成遮罩关不掉。
+6. 改 `services/request/loading.ts` 必须同步跑 `tests/request-loading.test.ts`（假定时器覆盖并发合并、短请求不弹、重复 show、多余 hide、`reset` 兜底）。
 
 ## 8. uni-app x 专属约束（改代码前必读）
 

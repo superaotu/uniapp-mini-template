@@ -16,29 +16,42 @@ export const instance = un.create({
 })
 const loading = new Loading()
 
+// 请求配置上记录本次是否开了 loading，show / hide 用同一个值收尾，计数不会错位
+interface LoadingConfig {
+  loading?: boolean
+  __loading?: boolean
+}
+
 // 请求拦截器
 instance.interceptors.request.use((config) => {
-  loading.show(config.loading)
+  const needLoading = (config as LoadingConfig).loading !== false
+  ;(config as LoadingConfig).__loading = needLoading
+  loading.show(needLoading)
   return config
 })
 
 instance.interceptors.response.use((response: any) => {
   const { errno } = response
-  const loadingEnabled = response.config?.loading ?? true
   if (errno) {
     uni.showToast({
       title: '服务器出错，请稍后再试。',
       icon: 'none'
     })
-    loading.hide(loadingEnabled)
+    loading.hide((response.config as LoadingConfig)?.__loading === true)
     return Promise.reject(response)
   }
-  loading.hide(loadingEnabled)
+  loading.hide((response.config as LoadingConfig)?.__loading === true)
   return response.data
   // TODO 返回数据根据业务需求修改
 }, (error) => {
-  // 超时 / 断网时 error.config 可能不存在，兜底按“已开启 loading”收尾，避免二次报错盖住原始错误
-  loading.hide(error?.config?.loading ?? true)
+  const config = error?.config as LoadingConfig | undefined
+  // 超时 / 取消时 config 可能丢失，此时无法配对计数，直接清空状态，避免遮罩卡死
+  if (!config) {
+    loading.reset()
+  }
+  else {
+    loading.hide(config.__loading === true)
+  }
   return Promise.reject(error)
 })
 
