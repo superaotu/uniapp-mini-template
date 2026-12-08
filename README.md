@@ -73,7 +73,7 @@ pnpm test
 - `uni_modules/**` 是第三方插件源码，不参与 eslint / stylelint。
 - 环境区分：`.env*` 提供 `VITE_*` 变量，`utils/env.ts` 通过 `import.meta.env` 读取；web 调试的 `/api` 代理在 `vite.config.mts` 里配置。
 - 持久化：store 第三个参数写 `persist: { key: 'xxx' }`，由 `stores/plugins/persist.ts` 落到 uni storage。
-- 请求默认带全局 loading：并发请求合并成一次，300ms 内返回的快请求不弹；单接口关闭传 `request(url, data, { loading: false })`。
+- 请求层不内置全局 loading：加载态由页面自己控制——动作类（提交、支付）用局部 `loading` 状态，列表类用 `z-paging-x` 的 `refreshing` / `loadingMore`，首屏可用骨架屏。
 - 布局：`layouts/<name>/index.uvue` 就是一个布局，插件会在编译前把页面模板包进它，并在 `script setup` 顶部注入 import。启用方式是在 `vite.config.mts` 的 `pages` 里声明，例如 `{ 'pages/test/test': 'default' }`；`defaultLayout` 改成布局名即可全局套用，`false` 表示关闭某页。**官方 `@uni-helper/vite-plugin-uni-layouts` 不支持 `.uvue`**，所以这里用的是自研的 `vite/uni-layouts-uvue.ts`。
 
 ## ucss 红线（写样式前先看）
@@ -93,7 +93,7 @@ pnpm test
 | `.vue` 页面 + `definePage()` | `.uvue` 页面 + `pages.json` 注册 |
 | `@wot-ui/router` + 虚拟路由 | `router/index.ts` 手写映射 + `uni.navigateTo/switchTab` |
 | `wd-tabbar` 自绘 tabBar | `app-tabbar` 组件 + 隐藏原生 tabBar |
-| `@uni-helper/uni-network` | `services/request` 仍基于 `uni-network` + 自封装全局 Loading（不是纯 `uni.request` 手写） |
+| `@uni-helper/uni-network` | `services/request` 仍基于 `uni-network`（实例 + 响应拦截器 + 泛型封装），不再内置全局 loading |
 | `pinia-plugin-persist-uni` | 自写 `uni storage` 持久化插件 |
 | 样式 | scss（仅编译期）+ `uni.scss` 变量，无原子类 |
 | 旧 `vite.config.ts` / `pages.config.ts` | 保留 `vite.config.mts` + `pages.config.ts` / `manifest.config.ts`，由 uni-helper 插件生成 JSON |

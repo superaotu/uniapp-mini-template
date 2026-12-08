@@ -1,6 +1,5 @@
 import un, { type UnConfig } from '@uni-helper/uni-network'
 import { getHttpUrl } from '@/utils/env'
-import { Loading } from './loading'
 
 /**
  * @see 文档：https://uni-network.netlify.app/
@@ -10,26 +9,11 @@ export const instance = un.create({
   baseUrl: getHttpUrl(),
   // 超时统一由 VITE_REQUEST_TIMEOUT 控制
   timeout: Number(import.meta.env.VITE_REQUEST_TIMEOUT) || 20000,
-  data: {},
-  // 默认展示全局 loading
-  loading: true
-})
-const loading = new Loading()
-
-// 请求配置上记录本次是否开了 loading，show / hide 用同一个值收尾，计数不会错位
-interface LoadingConfig {
-  loading?: boolean
-  __loading?: boolean
-}
-
-// 请求拦截器
-instance.interceptors.request.use((config) => {
-  const needLoading = (config as LoadingConfig).loading !== false
-  ;(config as LoadingConfig).__loading = needLoading
-  loading.show(needLoading)
-  return config
+  data: {}
 })
 
+// 响应拦截器只做业务错误提示与数据解包，不挂全局 loading
+// 加载态交给页面处理：动作类用局部 loading，列表类用 z-paging 的 refreshing / loadingMore
 instance.interceptors.response.use((response: any) => {
   const { errno } = response
   if (errno) {
@@ -37,22 +21,10 @@ instance.interceptors.response.use((response: any) => {
       title: '服务器出错，请稍后再试。',
       icon: 'none'
     })
-    loading.hide((response.config as LoadingConfig)?.__loading === true)
     return Promise.reject(response)
   }
-  loading.hide((response.config as LoadingConfig)?.__loading === true)
   return response.data
   // TODO 返回数据根据业务需求修改
-}, (error) => {
-  const config = error?.config as LoadingConfig | undefined
-  // 超时 / 取消时 config 可能丢失，此时无法配对计数，直接清空状态，避免遮罩卡死
-  if (!config) {
-    loading.reset()
-  }
-  else {
-    loading.hide(config.__loading === true)
-  }
-  return Promise.reject(error)
 })
 
 type RequestData = Record<string, any>
