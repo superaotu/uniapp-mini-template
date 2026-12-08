@@ -14,7 +14,8 @@
     },
     "resolveJsonModule": true,
     "types": [
-      "@dcloudio/types"
+      "@dcloudio/types",
+      "node"
     ],
     "allowJs": true,
     "strict": true,

@@ -27,17 +27,18 @@ export default defineUniPages({
       }
     },
     {
-      path: 'pages/paging/paging',
-      style: {
-        navigationBarTitleText: 'z-paging-x'
-      }
-    },
-    {
       path: 'pages/test/test',
       style: {
         navigationStyle: 'custom',
         disableScroll: true,
         backgroundColor: '#F7F8FA'
+      }
+    },
+    // 分页示例只在 H5 / 微信暴露；pages.json 里保留了对应 #ifdef，uni-pages 会保留这段手写条件
+    {
+      path: 'pages/paging/paging',
+      style: {
+        navigationBarTitleText: 'z-paging-x'
       }
     }
   ],

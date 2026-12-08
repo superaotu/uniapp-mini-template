@@ -1,0 +1,16 @@
+# pnpm 10+ 的工程级配置放在这里；.npmrc 只保留 registry 类配置
+nodeLinker: hoisted
+shamefullyHoist: true
+strictPeerDependencies: false
+autoInstallPeers: true
+
+# pnpm 10+ 默认拦截依赖的 postinstall，这里显式放行本项目需要的构建脚本
+allowBuilds:
+  # 它的 postinstall 会往 package.json 追加一批本模板用不到的脚本，禁掉
+  '@dcloudio/hbuilderx-cli': false
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+  simple-git-hooks: true
+  vue-demi: true

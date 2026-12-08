@@ -1,0 +1,16 @@
+<template>
+  <view class="layout-default">
+    <slot />
+  </view>
+</template>
+
+<script setup lang="ts">
+// 默认布局：只做一个撑满的容器，公共头部 / 背景 / 安全区在这里统一加
+</script>
+
+<style lang="scss">
+.layout-default {
+  flex: 1;
+  flex-direction: column;
+}
+</style>

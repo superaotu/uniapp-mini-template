@@ -4,6 +4,8 @@
 > 本仓库源码只有 20 个文件、3 个页面，真正需要重写的业务代码很少；主要成本在工程形态切换、UI/样式降级和多端验收。
 > 建议：新开分支重建，老分支保留，验收通过后再决定是否替换主线。
 
+> 现状提示（2026-12）：编译仍由 HBuilderX 完成，但 `@dcloudio/vite-plugin-uni` 与 uni-helper 插件链后来已恢复并保留；Wot UI X 也已改为 pnpm 依赖接入。下面“必须放弃 Vite 插件链”的段落保留为决策过程，执行以 README / AGENTS.md 为准。
+
 ---
 
 ## 一、三条硬结论（决定方案走向）
@@ -407,7 +409,7 @@ export const goTab = (name: 'Index' | 'Test') => { /* uni.switchTab */ }
 
 - 目标库是 Wot UI X，插件市场页 `id=31015` 当前只放了 `0.0.1` 占位版（2KB，无组件），真正可用的包在 npm `@wot-ui/x@2.5.0`（npmjs 官方源有，npmmirror 没有）。
 - 最终采用 pnpm 依赖方式：`pnpm add @wot-ui/x`，`easycom.custom` 加 `'^wd-(.*)': '@wot-ui/x/components/wd-$1/wd-$1.vue'`。
-- 关键前提：`.npmrc` 必须加 `node-linker=hoisted`。pnpm 默认把 `node_modules/@wot-ui/x` 做成指向 `.pnpm` 的软链，HBuilderX 扫不到组件——编译后 `pages/index/index.json` 的 `usingComponents` 只有 `app-tabbar`；改成 hoisted（真实目录）后立刻出现 `wd-button` / `wd-icon`。`shamefully-hoist` 单独不够。
+- 关键前提：`pnpm-workspace.yaml` 必须保持 `nodeLinker: hoisted`。pnpm 默认把 `node_modules/@wot-ui/x` 做成指向 `.pnpm` 的软链，HBuilderX 可能扫不到组件——编译后 `pages/index/index.json` 的 `usingComponents` 可能只有 `app-tabbar`；改成 hoisted（真实目录）后出现 `wd-button` / `wd-icon`。`shamefullyHoist` 单独不够。
 - 依赖源：`@wot-ui/x` 只在 npmjs 官方源，npmmirror 没有，`.npmrc` 里配 `@wot-ui:registry=https://registry.npmjs.org`，避免整棵树走官方源（会卡住）。
 - 已验证：`mp-weixin` 编译成功，`wd-button` / `wd-icon` 进 `usingComponents`，产物在 `unpackage/dist/dev/mp-weixin/node-modules/@wot-ui/x/components/...`，`wd-button.wxss` 正常编译（30KB）。
 - 已知限制：`wd-icon` 字体是 alicdn 远程 ttf（`font_5024693_...`），离线或小程序域名受限时图标不显示；插件市场 0.0.1 升级要等作者发正式版或改 npm 版本号。

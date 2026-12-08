@@ -13,6 +13,8 @@ export default antfu({
     'docs/**',
     'pages.json',
     'manifest.json',
+    // 插件生成的声明文件，内容由插件维护
+    'uni-pages.d.ts',
     '**/*.uvue'
   ]
 }, {

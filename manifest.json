@@ -55,7 +55,8 @@
     "vapor": true,
     "flex-direction": "column",
     "styleIsolationVersion": "2",
-    "vapor-render-target": "bytecode"
+    "vapor-render-target": "bytecode",
+    "vapor-default-script-lang": "ts"
   },
   "web": {
     "router": {

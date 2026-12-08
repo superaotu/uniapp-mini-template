@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url'
 import uniModule from '@dcloudio/vite-plugin-uni'
-import UniLayouts from '@uni-helper/vite-plugin-uni-layouts'
 import UniManifest from '@uni-helper/vite-plugin-uni-manifest'
 import UniPages from '@uni-helper/vite-plugin-uni-pages'
 import { defineConfig, loadEnv } from 'vite'
+import UniLayoutsUvue from './vite/uni-layouts-uvue'
 
 // uni() 插件在 ESM 下有双层 default，这里做一次兼容
 const uni = (typeof uniModule === 'function' ? uniModule : (uniModule as any).default) as () => any
@@ -30,12 +30,11 @@ export default defineConfig((configEnv) => {
     },
     server: {
       proxy: {
-        // 请求代理（web 调试时生效）
+        // uni-app x 只有 H5 走 vite dev server，代理仅在 H5 调试时生效
         [VITE_BASE_API]: {
           target: VITE_HTTP_URL,
           secure: false,
-          changeOrigin: true,
-          rewrite: path => path.replace(VITE_BASE_API, VITE_BASE_API)
+          changeOrigin: true
         }
       }
     },
@@ -49,13 +48,17 @@ export default defineConfig((configEnv) => {
         subPackages: [],
         debug: true
       }),
-      // 根目录 layouts/ 目录的布局能力
-      UniLayouts({
-        cwd: root,
-        layoutDir: 'layouts'
-      }),
       // 用 TypeScript 写 manifest.json
       UniManifest(),
+      // uvue 布局：页面模板按配置包进 layouts/ 下的布局组件（官方 uni-layouts 插件不支持 uvue）
+      UniLayoutsUvue({
+        layoutDir: 'layouts',
+        // 默认不套布局，只给显式声明的页面套；改成布局名即可全局启用
+        defaultLayout: false,
+        pages: {
+          'pages/test/test': 'default'
+        }
+      }),
       // uni-app x 官方编译插件，必须存在，否则只做普通 vite 构建
       uni()
     ]

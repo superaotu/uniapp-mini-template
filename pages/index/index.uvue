@@ -7,11 +7,17 @@
       <text class="page-block__desc text-desc">
         这里是 uni-app x 蒸汽模式模板首页
       </text>
+      <!-- #ifdef H5 || MP-WEIXIN -->
+      <!-- 分页页只在 H5 / 微信注册，其他端不展示入口，避免跳到未注册页面 -->
       <view class="page-block__link" @click="goPaging">
         <text class="page-block__link-text">z-paging-x 示例</text>
       </view>
+      <!-- #endif -->
+      <!-- #ifdef H5 || APP || APP-HARMONY || MP-WEIXIN -->
+      <!-- Wot UI X 目前只覆盖 H5 / App / 微信，支付宝端不渲染这组示例 -->
       <wd-button class="page-block__wd" text="Wot UI X" type="primary" @click="onWotClick" />
       <wd-icon class="page-block__wd-icon" name="plus" :size="24" />
+      <!-- #endif -->
     </view>
   </app-tabbar>
 </template>

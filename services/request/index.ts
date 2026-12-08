@@ -6,8 +6,10 @@ import { Loading } from './loading'
  * @see 文档：https://uni-network.netlify.app/
  */
 export const instance = un.create({
-  // TODO h5 需要添加代理，根据业务需求自行判断环境后处理
+  // baseUrl 已按端区分（H5 开发态走代理），见 utils/env.ts
   baseUrl: getHttpUrl(),
+  // 超时统一由 VITE_REQUEST_TIMEOUT 控制
+  timeout: Number(import.meta.env.VITE_REQUEST_TIMEOUT) || 20000,
   data: {},
   // 默认展示全局 loading
   loading: true
@@ -22,18 +24,21 @@ instance.interceptors.request.use((config) => {
 
 instance.interceptors.response.use((response: any) => {
   const { errno } = response
+  const loadingEnabled = response.config?.loading ?? true
   if (errno) {
     uni.showToast({
-      title: '服务器出错，请稍后再试。'
+      title: '服务器出错，请稍后再试。',
+      icon: 'none'
     })
-    loading.hide(true)
+    loading.hide(loadingEnabled)
     return Promise.reject(response)
   }
-  loading.hide(response.config.loading)
+  loading.hide(loadingEnabled)
   return response.data
   // TODO 返回数据根据业务需求修改
 }, (error) => {
-  loading.hide(error.config.loading)
+  // 超时 / 断网时 error.config 可能不存在，兜底按“已开启 loading”收尾，避免二次报错盖住原始错误
+  loading.hide(error?.config?.loading ?? true)
   return Promise.reject(error)
 })
 
